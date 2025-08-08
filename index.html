@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Capital Chaos — Pack Opener v3.2</title>
+<meta name="theme-color" content="#0b0f13">
+<style>
+:root{
+  --ink:#e7eef9; --muted:#9fb0cc;
+  --ring:#1c2740; --focus:#2a7cff; --accent:#ffd257;
+  --tile:#101826A6; --tileBorder:#2b395d;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:linear-gradient(#7fb4ff 0%, #b9d6ff 30%, #d6e5ff 40%, #a6d5ac 41%, #4a7b3f 100%);font-family:system-ui,-apple-system,Segoe UI,Inter,Roboto,Arial;color:var(--ink)}
+#app{min-height:100vh;display:flex;flex-direction:column}
+header{padding:10px 14px;display:flex;align-items:center;justify-content:space-between}
+.logo{width:44px;height:44px;border-radius:12px;background:conic-gradient(from 200deg,#2a7cff,#7c4dff,#2a7cff);border:2px solid #3c4c77;box-shadow:0 10px 26px rgba(31,86,200,.35)}
+h1{margin:0;font-size:18px;text-shadow:0 2px 4px rgba(0,0,0,.35)}
+.pill{display:flex;align-items:center;gap:8px;padding:8px 10px;border:1px solid var(--ring);border-radius:12px;background:rgba(10,14,22,.55);font-variant-numeric:tabular-nums}
+.small{font-size:12px;color:var(--muted)}
+
+.tiles{display:grid;gap:14px;grid-template-columns:1fr 1fr;padding:14px}
+.tile{display:flex;align-items:center;justify-content:space-between;padding:16px;border:2px solid var(--tileBorder);border-radius:20px;background:var(--tile);box-shadow:0 12px 28px rgba(0,0,0,.35)}
+.tile h2{margin:0}
+.tile .art{width:84px;height:54px;border-radius:12px;background:linear-gradient(135deg,#ffc44d,#ff8a3d)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+nav.bottom{position:sticky;bottom:0;left:0;right:0;display:flex;gap:6px;justify-content:space-around;padding:10px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.55));backdrop-filter:blur(4px)}
+.navbtn{flex:1;text-align:center;color:#c9d5f3;font-size:12px;padding:8px;border-radius:12px;border:1px solid #1b2843;background:rgba(10,14,22,.6)}
+.navbtn.active{color:#fff;border-color:#2a7cff;box-shadow:0 6px 18px rgba(42,124,255,.25)}
+
+.screen{display:none;padding:14px;background:linear-gradient(180deg,rgba(6,10,18,.6),rgba(6,10,18,.9));border-top:1px solid #203050}
+.screen.active{display:block}
+.section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.btn{background:#2a7cff;color:#041427;border:0;border-radius:14px;font-weight:800;padding:12px 14px;cursor:pointer;box-shadow:0 6px 18px rgba(42,124,255,.35)}
+.btn.secondary{background:#2f3d56;color:#d6e6ff}
+.badge{font-size:12px;background:#cfe1ff;color:#0b1930;padding:3px 6px;border-radius:8px;font-weight:800}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.cardpack{background:rgba(10,14,22,.6);border:1px solid var(--ring);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:6px}
+
+/* Player card: text-left + face-right layout */
+.card{position:relative;display:grid;grid-template-columns:1fr 80px;gap:8px;align-items:center;
+  background:linear-gradient(160deg,#141c2a,#0f1726);border:1px solid #263452;border-radius:14px;padding:10px;height:120px;
+  box-shadow:0 14px 28px rgba(0,0,0,.35);overflow:hidden}
+.card.legend{background:linear-gradient(160deg,#201504,#0f1726);border-color:#8f6b10}
+.card.epic{background:linear-gradient(160deg,#1a0b24,#0f1726);border-color:#6f2aa8}
+.card.rare{background:linear-gradient(160deg,#10230f,#0f1726);border-color:#2c6f2a}
+.left h4{margin:0 0 4px;font-size:16px}
+.left .meta{font-size:12px;color:#a2b2cf}
+.ovr{position:absolute;left:10px;top:10px;background:#10192b;color:#d8e7ff;border:1px solid #2a406d;padding:3px 6px;border-radius:8px;font-weight:900}
+.tag{position:absolute;right:10px;top:10px;background:#ffd257;color:#211a06;padding:3px 6px;border-radius:8px;font-weight:900;font-size:12px}
+.face{width:80px;height:80px;border-radius:12px;background:radial-gradient(40px 30px at 40% 30%, #ffffff33, transparent) , #253049;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:20px;color:#cfe1ff;border:1px solid #2a3d62}
+.qs{position:absolute;right:10px;bottom:10px;font-size:12px}
+
+.gridcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+
+/* Reveal overlay */
+#reveal{position:fixed;inset:0;background:radial-gradient(1200px 700px at 50% -10%, #1b2c58, #0b0f13 60%);display:none;align-items:center;justify-content:center;z-index:50}
+#reveal.show{display:flex}
+.reel{display:grid;grid-template-columns:repeat(auto-fit, minmax(220px,1fr));gap:14px;max-width:1100px;padding:16px}
+.walkout{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6);backdrop-filter:blur(2px);z-index:70}
+.walkout.show{display:flex}
+.walkout .big{width:320px;height:440px;border-radius:18px;background:linear-gradient(160deg,#211a06,#0f1726);border:2px solid #8f6b10;box-shadow:0 50px 100px rgba(0,0,0,.65);position:relative;overflow:hidden;display:flex;align-items:flex-end;justify-content:flex-start;padding:16px}
+.walkout .big h2{margin:0}
+.confetti{position:fixed;left:0;top:0;right:0;bottom:0;pointer-events:none}
+.kbd{background:#111b2d;border:1px solid #2a406d;border-radius:6px;padding:2px 6px}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="row">
+      <div class="logo"></div>
+      <div>
+        <h1>Capital Chaos</h1>
+        <div class="small">Draft & Packs</div>
+      </div>
+    </div>
+    <div class="row">
+      <div class="pill">🪙 <b id="coins">10,000</b></div>
+      <button class="pill" id="giftBtn">🎁 Daily gift</button>
+    </div>
+  </header>
+
+  <main id="home" class="screen active" style="display:block">
+    <div class="tiles">
+      <button class="tile" data-go="packs"><h2>Packs</h2><div class="art"></div></button>
+      <button class="tile" data-go="sbc"><h2>SBC</h2><div class="art"></div></button>
+      <button class="tile" data-go="club"><h2>My Club</h2><div class="art"></div></button>
+      <button class="tile" data-go="info"><h2>Info</h2><div class="art"></div></button>
+    </div>
+    <div class="small" style="padding:0 14px 14px">Tip: tap <span class="kbd">E</span> to skip animations • Long-press a card in Club to quick-sell.</div>
+  </main>
+
+  <section id="packs" class="screen">
+    <div class="section-header">
+      <div class="row">
+        <div style="font-weight:800">Packs</div>
+        <span class="badge">20 Types</span>
+      </div>
+      <label class="pill small">Cinematic <input id="cin" type="checkbox" checked></label>
+    </div>
+    <div class="grid" id="packGrid"></div>
+  </section>
+
+  <section id="club" class="screen">
+    <div class="section-header">
+      <div class="row">
+        <div style="font-weight:800">My Club</div>
+        <select id="filter" class="pill">
+          <option value="all">All</option>
+          <option value="legend">Legend</option>
+          <option value="epic">Epic</option>
+          <option value="rare">Rare</option>
+          <option value="common">Common</option>
+        </select>
+      </div>
+      <div class="row">
+        <button class="btn secondary" id="exportBtn">Export Save</button>
+        <button class="btn secondary" id="resetBtn">Reset</button>
+      </div>
+    </div>
+    <div class="gridcards" id="clubGrid"></div>
+  </section>
+
+  <section id="sbc" class="screen">
+    <div class="section-header">
+      <div style="font-weight:800">SBCs</div>
+      <div class="row"><button class="btn secondary" id="autoFill">Auto-fill</button><button class="btn" id="submitSbc">Submit</button></div>
+    </div>
+    <div class="gridcards" id="sbcGrid"></div>
+  </section>
+
+  <section id="info" class="screen">
+    <div class="section-header"><div style="font-weight:800">Info</div></div>
+    <div class="small">v3.2 • Saves locally. Daily Gift now <b>100,000</b> coins. Cheap packs give <b>3 cards</b>. All players are real.</div>
+    <div class="row" style="margin-top:8px"><button class="btn secondary" id="importBtn">Import Save</button></div>
+  </section>
+
+  <nav class="bottom">
+    <button class="navbtn active" data-go="home">Home</button>
+    <button class="navbtn" data-go="packs">Packs</button>
+    <button class="navbtn" data-go="club">Club</button>
+    <button class="navbtn" data-go="sbc">SBC</button>
+    <button class="navbtn" data-go="info">Info</button>
+  </nav>
+</div>
+
+<div id="reveal"><div class="reel" id="reel"></div></div>
+<div class="walkout" id="walkout"><div class="big"><h2 id="walkName"></h2></div></div>
+<canvas class="confetti" id="fx"></canvas>
+
+<script>
+const SAVE_KEY='cc_v3_2'; const START_COINS=10000; const DAILY_GIFT=100000;
+
+// ==== Real players only (broad leagues & nations; spread 60–94) ====
+const PLAYERS=[
+  // Premier League
+  {name:'Erling Haaland',ovr:91,pos:'ST',club:'Man City',nation:'Norway'},
+  {name:'Kevin De Bruyne',ovr:91,pos:'CM',club:'Man City',nation:'Belgium'},
+  {name:'Virgil van Dijk',ovr:90,pos:'CB',club:'Liverpool',nation:'Netherlands'},
+  {name:'Mohamed Salah',ovr:90,pos:'RW',club:'Liverpool',nation:'Egypt'},
+  {name:'Alisson',ovr:89,pos:'GK',club:'Liverpool',nation:'Brazil'},
+  {name:'Rodri',ovr:90,pos:'CDM',club:'Man City',nation:'Spain'},
+  {name:'Bukayo Saka',ovr:86,pos:'RW',club:'Arsenal',nation:'England'},
+  {name:'Martin Odegaard',ovr:87,pos:'CM',club:'Arsenal',nation:'Norway'},
+  {name:'Declan Rice',ovr:86,pos:'CDM',club:'Arsenal',nation:'England'},
+  {name:'Son Heung-min',ovr:88,pos:'LW',club:'Spurs',nation:'Korea'},
+  {name:'James Maddison',ovr:85,pos:'CAM',club:'Spurs',nation:'England'},
+  {name:'Bruno Fernandes',ovr:86,pos:'CAM',club:'Man United',nation:'Portugal'},
+  {name:'Marcus Rashford',ovr:85,pos:'LW',club:'Man United',nation:'England'},
+  {name:'Bruno Guimaraes',ovr:84,pos:'CM',club:'Newcastle',nation:'Brazil'},
+  {name:'Alexander Isak',ovr:83,pos:'ST',club:'Newcastle',nation:'Sweden'},
+  {name:'Ivan Toney',ovr:82,pos:'ST',club:'Brentford',nation:'England'},
+  {name:'Kaoru Mitoma',ovr:83,pos:'LW',club:'Brighton',nation:'Japan'},
+  {name:'Pervis Estupinan',ovr:81,pos:'LB',club:'Brighton',nation:'Ecuador'},
+  // La Liga
+  {name:'Jude Bellingham',ovr:90,pos:'CAM',club:'Real Madrid',nation:'England'},
+  {name:'Vinicius Jr',ovr:89,pos:'LW',club:'Real Madrid',nation:'Brazil'},
+  {name:'Luka Modric',ovr:88,pos:'CM',club:'Real Madrid',nation:'Croatia'},
+  {name:'Rodrygo',ovr:85,pos:'RW',club:'Real Madrid',nation:'Brazil'},
+  {name:'Robert Lewandowski',ovr:90,pos:'ST',club:'Barcelona',nation:'Poland'},
+  {name:'Marc-Andre ter Stegen',ovr:89,pos:'GK',club:'Barcelona',nation:'Germany'},
+  {name:'Antoine Griezmann',ovr:88,pos:'CF',club:'Atletico',nation:'France'},
+  {name:'Takefusa Kubo',ovr:83,pos:'RW',club:'Real Sociedad',nation:'Japan'},
+  // Serie A
+  {name:'Victor Osimhen',ovr:88,pos:'ST',club:'Napoli',nation:'Nigeria'},
+  {name:'Khvicha Kvaratskhelia',ovr:86,pos:'LW',club:'Napoli',nation:'Georgia'},
+  {name:'Lautaro Martinez',ovr:88,pos:'ST',club:'Inter',nation:'Argentina'},
+  {name:'Paulo Dybala',ovr:86,pos:'CF',club:'Roma',nation:'Argentina'},
+  {name:'Mike Maignan',ovr:87,pos:'GK',club:'AC Milan',nation:'France'},
+  {name:'Rafael Leao',ovr:86,pos:'LW',club:'AC Milan',nation:'Portugal'},
+  {name:'Nicolo Barella',ovr:86,pos:'CM',club:'Inter',nation:'Italy'},
+  {name:'Federico Chiesa',ovr:85,pos:'RW',club:'Juventus',nation:'Italy'},
+  // Bundesliga
+  {name:'Harry Kane',ovr:90,pos:'ST',club:'Bayern',nation:'England'},
+  {name:'Jamal Musiala',ovr:87,pos:'CAM',club:'Bayern',nation:'Germany'},
+  {name:'Joshua Kimmich',ovr:88,pos:'CM',club:'Bayern',nation:'Germany'},
+  {name:'Manuel Neuer',ovr:86,pos:'GK',club:'Bayern',nation:'Germany'},
+  {name:'Florian Wirtz',ovr:86,pos:'CAM',club:'Leverkusen',nation:'Germany'},
+  {name:'Granit Xhaka',ovr:84,pos:'CM',club:'Leverkusen',nation:'Switzerland'},
+  // Ligue 1
+  {name:'Kylian Mbappe',ovr:92,pos:'ST',club:'PSG',nation:'France'},
+  {name:'Achraf Hakimi',ovr:85,pos:'RB',club:'PSG',nation:'Morocco'},
+  {name:'Ousmane Dembele',ovr:84,pos:'RW',club:'PSG',nation:'France'},
+  // Others / MLS / Saudi / etc.
+  {name:'Lionel Messi',ovr:90,pos:'RW',club:'Inter Miami',nation:'Argentina'},
+  {name:'Luis Suarez',ovr:83,pos:'ST',club:'Inter Miami',nation:'Uruguay'},
+  {name:'Cristiano Ronaldo',ovr:88,pos:'ST',club:'Al Nassr',nation:'Portugal'},
+  {name:'Sadio Mane',ovr:85,pos:'LW',club:'Al Nassr',nation:'Senegal'},
+  {name:'Neymar Jr',ovr:89,pos:'LW',club:'Al Hilal',nation:'Brazil'},
+  {name:'Sergej Milinkovic-Savic',ovr:86,pos:'CM',club:'Al Hilal',nation:'Serbia'},
+  // Goalkeeper depth
+  {name:'Ederson',ovr:88,pos:'GK',club:'Man City',nation:'Brazil'},
+  {name:'Jan Oblak',ovr:88,pos:'GK',club:'Atletico',nation:'Slovenia'},
+  {name:'Thibaut Courtois',ovr:90,pos:'GK',club:'Real Madrid',nation:'Belgium'},
+  // Legends (Icons)
+  {name:'Pelé',ovr:95,pos:'CAM',club:'Icon',nation:'Brazil',icon:true},
+  {name:'Diego Maradona',ovr:94,pos:'CAM',club:'Icon',nation:'Argentina',icon:true},
+  {name:'Zinedine Zidane',ovr:94,pos:'CAM',club:'Icon',nation:'France',icon:true},
+  {name:'Johan Cruyff',ovr:93,pos:'CF',club:'Icon',nation:'Netherlands',icon:true},
+  {name:'Ronaldinho',ovr:93,pos:'LW',club:'Icon',nation:'Brazil',icon:true},
+  {name:'Thierry Henry',ovr:92,pos:'ST',club:'Icon',nation:'France',icon:true},
+  {name:'Paolo Maldini',ovr:93,pos:'CB',club:'Icon',nation:'Italy',icon:true},
+  {name:'Lev Yashin',ovr:94,pos:'GK',club:'Icon',nation:'Russia',icon:true},
+];
+function rarityOf(p){
+  if(p.icon) return 'legend';
+  if(p.ovr>=90) return 'legend';
+  if(p.ovr>=84) return 'epic';
+  if(p.ovr>=76) return 'rare';
+  return 'common';
+}
+PLAYERS.forEach(p=>p.rarity=rarityOf(p));
+
+// 25 rarities (labels only for flair)
+const RARITY_NAMES=['COMMON','RARE','EPIC','LEGEND','TOTW','TOTS','TOTY','HERO','FLASHBACK','RECORD BREAKER','FUT BIRTHDAY','WINTER WILDCARD','FUTURE STARS','MOMENTS','MOTM','ONES TO WATCH','UCL LIVE','EURO STAR','AFCON STAR','COPA LIBERTADORES','SBC SPECIAL','OBJECTIVE','SHOWDOWN','POTM','END OF ERA'];
+
+// Packs: cheap ones (bronze/silver/gold/premium gold) give 3 cards, others 1.
+const PACKS=[
+  {key:'bronze', title:'Bronze Pack', price:400, cards:3, range:[60,68], odds:{rare:0.12, epic:0.00, legend:0.00}},
+  {key:'silver', title:'Silver Pack', price:2500, cards:3, range:[69,75], odds:{rare:0.35, epic:0.02, legend:0.00}},
+  {key:'gold', title:'Gold Pack', price:7500, cards:3, range:[76,82], odds:{rare:0.55, epic:0.05, legend:0.002}},
+  {key:'prem_gold', title:'Premium Gold', price:15000, cards:3, range:[78,84], odds:{rare:0.65, epic:0.10, legend:0.004}},
+  {key:'mega', title:'Mega Pack', price:35000, cards:1, range:[80,88], odds:{rare:0.70, epic:0.18, legend:0.01}},
+  {key:'rare_mega', title:'Rare Mega Pack', price:55000, cards:1, range:[82,90], odds:{rare:0.75, epic:0.22, legend:0.015}},
+  {key:'ultimate', title:'Ultimate Pack', price:125000, cards:1, range:[84,92], odds:{rare:0.65, epic:0.28, legend:0.05}},
+  {key:'hero', title:'Hero Pack', price:250000, cards:1, range:[84,92], odds:{rare:0.20, epic:0.60, legend:0.10}},
+  {key:'icon', title:'Icon Pack', price:500000, cards:1, range:[90,96], odds:{rare:0.00, epic:0.30, legend:0.40}},
+  {key:'tots', title:'TOTS Pack', price:300000, cards:1, range:[86,94], odds:{rare:0.10, epic:0.50, legend:0.12}},
+  {key:'toty', title:'TOTY Pack', price:900000, cards:1, range:[90,95], odds:{rare:0.00, epic:0.30, legend:0.25}},
+  {key:'lightning', title:'Lightning Round', price:200000, cards:1, range:[84,92], odds:{rare:0.30, epic:0.50, legend:0.08}},
+  {key:'league_star', title:'League Stars', price:80000, cards:1, range:[82,90], odds:{rare:0.60, epic:0.25, legend:0.02}},
+  {key:'euro_elite', title:'Euro Elite', price:160000, cards:1, range:[84,90], odds:{rare:0.55, epic:0.30, legend:0.05}},
+  {key:'americas', title:'Americas Pack', price:60000, cards:1, range:[78,88], odds:{rare:0.60, epic:0.20, legend:0.02}},
+  {key:'asia_africa', title:'Asia/Africa Stars', price:60000, cards:1, range:[78,88], odds:{rare:0.60, epic:0.20, legend:0.02}},
+  {key:'goalkeeper', title:'Goalkeeper Special', price:40000, cards:1, range:[80,90], odds:{rare:0.55, epic:0.25, legend:0.03}},
+  {key:'striker', title:'Striker Frenzy', price:90000, cards:1, range:[82,92], odds:{rare:0.50, epic:0.35, legend:0.05}},
+  {key:'midfield', title:'Midfield Masters', price:90000, cards:1, range:[82,92], odds:{rare:0.50, epic:0.35, legend:0.05}},
+  {key:'defence', title:'Defensive Wall', price:90000, cards:1, range:[82,90], odds:{rare:0.55, epic:0.30, legend:0.04}},
+  {key:'whu_promo', title:'Promo: West Ham', price:10000, cards:3, range:[76,86], odds:{rare:0.60, epic:0.20, legend:0.01}, focusClub:'West Ham'}
+];
+
+// ===== State =====
+let state={coins:START_COINS, club:[], seen:{}, sbc:[], lastGift:0, cinematic:true};
+try{ state=Object.assign(state, JSON.parse(localStorage.getItem(SAVE_KEY)||'{}')); }catch{}
+const $=id=>document.getElementById(id);
+function save(){ localStorage.setItem(SAVE_KEY, JSON.stringify(state)); }
+function fmt(n){ return n.toLocaleString(); }
+$('coins').textContent=fmt(state.coins);
+
+// Nav
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+function go(id){
+  document.querySelectorAll('.navbtn').forEach(n=>n.classList.toggle('active',n.dataset.go===id));
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  if(id==='home'){ $('home').style.display='block'; } else { $('home').style.display='none'; $(id).classList.add('active'); }
+  if(id==='packs') renderPacks(); if(id==='club') renderClub(); if(id==='sbc') renderSbc();
+}
+$('cin').addEventListener('change',e=>{ state.cinematic=e.target.checked; save(); });
+
+// Gift 100k
+$('giftBtn').onclick=()=>{
+  const now=Date.now(), cd=20*60*60*1000;
+  const left=state.lastGift?(state.lastGift+cd-now):0;
+  if(left>0){ toast('Gift ready in '+Math.floor(left/3600000)+'h '+Math.floor((left%3600000)/60000)+'m'); return; }
+  state.coins+=DAILY_GIFT; state.lastGift=now; $('coins').textContent=fmt(state.coins); save(); confetti(); toast('+'+fmt(DAILY_GIFT));
+};
+
+// Packs UI
+function renderPacks(){
+  const grid=$('packGrid'); grid.innerHTML='';
+  PACKS.forEach(p=>{
+    const el=document.createElement('div'); el.className='cardpack';
+    el.innerHTML=`<div class="row" style="justify-content:space-between;align-items:center">
+      <h3 style="margin:0">${p.title}</h3><span class="badge">${p.cards} card${p.cards>1?'s':''}</span></div>
+      <div class="small">Range ${p.range[0]}–${p.range[1]} • Odds R:${Math.round((p.odds.rare||0)*100)}% E:${Math.round((p.odds.epic||0)*100)}% L:${Math.round((p.odds.legend||0)*100)}%</div>
+      <div class="row" style="justify-content:space-between;margin-top:8px">
+        <div class="pill">🪙 <b>${fmt(p.price)}</b></div>
+        <button class="btn" data-open="${p.key}">Open</button>
+      </div>`;
+    el.querySelector('button').onclick=()=>openPack(p.key);
+    grid.appendChild(el);
+  });
+}
+
+// Pack logic
+function openPack(key){
+  const cfg = PACKS.find(x=>x.key===key); if(!cfg) return;
+  if(state.coins < cfg.price){ pulseCoins(); return; }
+  state.coins -= cfg.price; $('coins').textContent=fmt(state.coins); save();
+  const cards = generateCards(cfg);
+  reveal(cards);
+}
+function poolFor(cfg){
+  let pool = PLAYERS.filter(p=>p.ovr>=cfg.range[0] && p.ovr<=cfg.range[1]);
+  if(cfg.focusClub){ const f=pool.filter(p=>p.club===cfg.focusClub); f.forEach(p=>{ for(let i=0;i<6;i++) pool.push(p); }); }
+  return pool;
+}
+function rarityRank(r){ return ({common:0,rare:1,epic:2,legend:3})[r]??0; }
+function rollRarity(odds){ const x=Math.random(), l=odds.legend||0,e=odds.epic||0,r=odds.rare||0; if(x<l) return 'legend'; if(x<l+e) return 'epic'; if(x<l+e+r) return 'rare'; return 'common'; }
+function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function clone(o){ return JSON.parse(JSON.stringify(o)); }
+function lowestIndex(arr){ let i=0,v=999; arr.forEach((c,idx)=>{ if(c.ovr<v){v=c.ovr;i=idx;} }); return i; }
+
+function generateCards(cfg){
+  const pool = poolFor(cfg);
+  const out=[];
+  for(let i=0;i<cfg.cards;i++){
+    const rarity = rollRarity(cfg.odds);
+    let choices = pool.filter(p=>p.rarity===rarity);
+    if(!choices.length) choices = pool;
+    if(rarity!=='common'){ // dupe-protect for bigger pulls
+      choices = choices.filter(p=>!state.seen[p.name]) || choices;
+    }
+    out.push(clone(pick(choices)));
+  }
+  // ensure at least one Rare+ for multi-card packs
+  if(cfg.cards>1 && !out.some(c=>rarityRank(c.rarity)>=1)){
+    const i = lowestIndex(out);
+    const choices = pool.filter(p=>rarityRank(p.rarity)>=1);
+    if(choices.length) out[i]=clone(pick(choices));
+  }
+  return out;
+}
+
+// Reveal + Walkout animation (similar to v1)
+function renderPlayerCard(c, withSell=false){
+  const el=document.createElement('div'); el.className=`card ${c.rarity}`; el.dataset.id=c.name;
+  const initials = c.name.split(' ').map(x=>x[0]).slice(0,2).join('').toUpperCase();
+  el.innerHTML = `<div class="ovr">${c.ovr}</div>
+    <div class="tag">${c.rarity.toUpperCase()}</div>
+    <div class="left"><h4>${c.name}</h4><div class="meta">${c.pos} • ${c.nation}</div><div class="meta">🏟 ${c.club}</div></div>
+    <div class="face">${initials}</div>
+    ${withSell?'<button class="btn qs">Quick Sell</button>':''}`;
+  if(withSell){
+    el.querySelector('.qs').onclick=()=>{ quickSellByName(c.name); };
+    // long press
+    let t=null; el.addEventListener('touchstart',()=>{ t=setTimeout(()=>quickSellByName(c.name),650); },{passive:true});
+    ['touchend','touchcancel'].forEach(ev=>el.addEventListener(ev,()=>clearTimeout(t)));
+  }
+  return el;
+}
+
+function reveal(cards){
+  const reel=$('reel'); reel.innerHTML='';
+  $('reveal').classList.add('show');
+  const fast = !state.cinematic;
+  const leg = [];
+  cards.forEach((c,i)=>{
+    const el = renderPlayerCard(c,false);
+    el.style.transform='translateY(20px) scale(.98)'; el.style.opacity='0';
+    reel.appendChild(el);
+    setTimeout(()=>{ el.style.transition='all .25s'; el.style.opacity='1'; el.style.transform='none'; }, fast?0:120*i);
+    addToClub(c);
+    if(c.ovr>=90 || c.icon) leg.push(c);
+  });
+  if(!fast && leg.length){ setTimeout(()=>walkout(leg[0]),450); }
+  const close=()=>{ $('reveal').classList.remove('show'); document.removeEventListener('keydown',onKey); };
+  const onKey=(e)=>{ if(e.key.toLowerCase()==='e') close(); };
+  $('reveal').onclick=close; document.addEventListener('keydown',onKey);
+  save();
+}
+
+function walkout(card){
+  const w=$('walkout'); const n=$('walkName');
+  n.textContent=`${card.ovr} ${card.name} (${card.pos})`;
+  w.classList.add('show'); setTimeout(()=>w.classList.remove('show'),1800); confetti();
+}
+
+// Club
+function addToClub(card){
+  state.seen[card.name]=true;
+  const have = state.club.find(x=>x.name===card.name);
+  if(have){
+    // Duplicate goes to club as +1 copy? Keep simple: auto-sell duplicate for value
+    const v = quickSellValue(card);
+    state.coins+=v; $('coins').textContent=fmt(state.coins); toast(`Duplicate → +${fmt(v)}`);
+  }else{
+    state.club.push(card);
+  }
+}
+function quickSellValue(c){
+  // Higher than before so most packs can profit (still scaled by OVR and rarity)
+  const base = Math.pow(c.ovr,1.85)*4;
+  const mult = c.rarity==='legend'?12 : c.rarity==='epic'?6 : c.rarity==='rare'?3 : 1.5;
+  return Math.floor(base*mult);
+}
+function quickSellByName(name){
+  const i=state.club.findIndex(x=>x.name===name); if(i<0) return;
+  const val=quickSellValue(state.club[i]); state.club.splice(i,1);
+  state.coins+=val; $('coins').textContent=fmt(state.coins); save(); renderClub(); toast(`+${fmt(val)} coins`); confetti();
+}
+function renderClub(){
+  const grid=$('clubGrid'); grid.innerHTML='';
+  const f=$('filter').value||'all';
+  state.club.slice().sort((a,b)=>b.ovr-a.ovr).filter(c=>f==='all'||c.rarity===f).forEach(c=>grid.appendChild(renderPlayerCard(c,true)));
+}
+$('filter').addEventListener('change',renderClub);
+
+// SBC (simple trio)
+function renderSbc(){
+  const grid=$('sbcGrid'); grid.innerHTML='';
+  const pickable = state.club.slice().sort((a,b)=>b.ovr-a.ovr);
+  pickable.forEach(c=>{
+    const el=renderPlayerCard(c,false); el.style.cursor='pointer';
+    if(state.sbc.some(x=>x.name===c.name)) el.style.outline='2px solid var(--accent)';
+    el.onclick=()=>{
+      const idx=state.sbc.findIndex(x=>x.name===c.name);
+      if(idx>=0) state.sbc.splice(idx,1); else if(state.sbc.length<11) state.sbc.push(c);
+      renderSbc();
+    };
+    grid.appendChild(el);
+  });
+}
+$('autoFill').onclick=()=>{ state.sbc = state.club.slice().sort((a,b)=>b.ovr-a.ovr).slice(0,11); renderSbc(); };
+$('submitSbc').onclick=()=>{
+  if(state.sbc.length<5){ toast('Pick at least 5 cards'); return; }
+  const avg=Math.round(state.sbc.reduce((s,c)=>s+c.ovr,0)/state.sbc.length);
+  const rares=state.sbc.filter(c=>['rare','epic','legend'].includes(c.rarity)).length;
+  if(avg<82 || rares<3){ toast('Need Avg 82+ and 3 Rare+'); return; }
+  state.sbc.forEach(sel=>{ const i=state.club.findIndex(c=>c.name===sel.name); if(i>=0) state.club.splice(i,1); });
+  state.sbc=[]; save(); renderSbc(); renderClub();
+  toast('SBC complete → Reward Pack'); reveal(generateCards({cards:1,range:[84,92],odds:{rare:0.65,epic:0.28,legend:0.05}}));
+};
+
+// Export/Import/Reset
+$('exportBtn').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cc_save_v3_2.json'; a.click();
+};
+$('importBtn').onclick=()=>{
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='application/json';
+  inp.onchange=()=>{ const f=inp.files[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ try{ state=JSON.parse(fr.result); $('coins').textContent=fmt(state.coins); save(); renderClub(); toast('Save imported'); }catch{ toast('Invalid file'); } }; fr.readAsText(f); };
+  inp.click();
+};
+$('resetBtn').onclick=()=>{ if(confirm('Reset coins & club?')){ state={coins:START_COINS,club:[],seen:{},sbc:[],lastGift:0,cinematic:true}; save(); $('coins').textContent=fmt(state.coins); renderClub(); toast('Reset'); }};
+
+// FX
+function pulseCoins(){ const el=$('coins'); el.style.transition='transform .1s'; el.style.transform='scale(1.15)'; setTimeout(()=>el.style.transform='none',120); }
+function toast(msg){ const d=document.createElement('div'); d.className='pill'; d.style.position='fixed'; d.style.left='50%'; d.style.bottom='86px'; d.style.transform='translateX(-50%)'; d.textContent=msg; document.body.appendChild(d); setTimeout(()=>{ d.style.transition='all .25s'; d.style.opacity='0'; d.style.transform='translateX(-50%) translateY(10px)'; },1200); setTimeout(()=>d.remove(),1600); }
+function confetti(){ const cvs=$('fx'), c=cvs.getContext('2d'); cvs.width=innerWidth*devicePixelRatio; cvs.height=innerHeight*devicePixelRatio; c.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0); const parts=Array.from({length:90},()=>({x:Math.random()*innerWidth,y:-20,vx:(Math.random()-0.5)*2,vy:2+Math.random()*3,sz:3+Math.random()*4,col:`hsl(${Math.random()*360},80%,60%)`})); let t=0; (function loop(){ c.clearRect(0,0,innerWidth,innerHeight); for(const p of parts){ p.x+=p.vx; p.y+=p.vy; c.fillStyle=p.col; c.fillRect(p.x,p.y,p.sz,p.sz); } if((t+=1)<95) requestAnimationFrame(loop); else c.clearRect(0,0,innerWidth,innerHeight); })(); }
+
+// Init
+renderPacks();
+</script>
+</body>
+</html>
